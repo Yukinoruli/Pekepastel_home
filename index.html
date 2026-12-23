@@ -378,9 +378,10 @@
 <!-- ▲ 自動お祝い＆季節エフェクトここまで ▲ -->
 
 <!-- 左上の「× × ×」ロゴ -->
-<div style="position: fixed; top: 20px; left: 25px; font-size: 50px; font-weight: bold; color: #D0BCFF; line-height: 1.2; z-index: 10;">
+  <div id="secret-logo" style="position: fixed; top: 20px; left: 25px; font-size: 50px; font-weight: bold; color: #D0BCFF; line-height: 1.2; cursor: pointer; user-select: none; z-index: 100;">
   ×<br>×<br>×
 </div>
+
 
 
 <!-- ▲ ここまで ▲ -->
@@ -755,6 +756,37 @@
   </div>
 
 </footer>
+  <!-- ▼ 5回連打で隠し部屋へワープするスクリプト（一番下に貼る） ▼ -->
+<script>
+  (function() {
+    const logo = document.getElementById("secret-logo");
+    if (!logo) return;
+
+    let tapCount = 0;
+    let resetTimer = null;
+
+    logo.addEventListener("click", function() {
+      tapCount++;
+      clearTimeout(resetTimer);
+
+      /* 2秒以内に次のタップがなければカウントを0に戻す */
+      resetTimer = setTimeout(function() {
+        tapCount = 0;
+      }, 2000);
+
+      /* 5回連続タップ達成で隠し部屋へワープ！ */
+      if (tapCount >= 5) {
+        tapCount = 0;
+        document.body.style.transition = "opacity 0.5s ease";
+        document.body.style.opacity = "0";
+        setTimeout(function() {
+          window.location.href = "https://yukinoruli.github.io/Pekepastel_game/";
+        }, 500);
+      }
+    });
+  })();
+</script>
+
 <!-- ▲ フッターここまで ▲ -->
 
 
