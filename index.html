@@ -189,6 +189,193 @@
     </nav>
 </body>
   <!-- ▼ ここから下を </body> のすぐ上に追加してください ▼ -->
+<!-- ▼ 誕生日＆記念日 自動お祝いカード ＋ 季節・紙吹雪エフェクト ▼ -->
+<style>
+  @keyframes seasonalFall {
+    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.9; }
+    85% { opacity: 0.9; }
+    100% { transform: translateY(105vh) translateX(var(--sway-x)) rotate(360deg); opacity: 0; }
+  }
+  .seasonal-particle {
+    position: fixed;
+    top: -30px;
+    pointer-events: none;
+    user-select: none;
+    z-index: 9998;
+    animation: seasonalFall var(--fall-duration) linear forwards;
+  }
+
+  /* お祝いポップアップカード */
+  @keyframes popBirthdayModal {
+    0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .bday-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(155, 156, 189, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .bday-card {
+    background-color: #ffffff;
+    border-radius: 26px;
+    padding: 32px 24px 26px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(139, 139, 181, 0.35);
+    animation: popBirthdayModal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    position: relative;
+  }
+</style>
+
+<script>
+  (function() {
+    const today = new Date();
+    const month = today.getMonth() + 1; /* 1〜12月 */
+    const day = today.getDate();        /* 1〜31日 */
+
+    /* ★【テスト用】今すぐお祝い画面の動きを確かめたいときは false を true にする！ */
+    const TEST_BIRTHDAY_MODE = false;
+
+    /* ============================================================ */
+    /* ★ ここにグループ記念日とメンバー全員の誕生日・記念日を登録！ ★ */
+    /* （month: 月, day: 日, title: 見出し, message: お祝い文, color: 担当色） */
+    /* ============================================================ */
+    const CELEBRATIONS = [
+      { month: 2, day: 1, title: "×ぱすてる 設立記念日！", message: "いつも応援ありがとうございます！これからもみんなで輝こう✦", color: "#D0BCFF" },
+
+      /* ▼ 0期生（月と日を実際の誕生日に書き換えてね！） ▼ */
+      { month: 1, day: 1, title: "今日は 雪乃るり の誕生日！", message: "誕生日おめでとう！✦", color: "#a3b5dd" },
+      { month: 5, day: 3, title: "今日は 甘宮ことね の誕生日！", message: "誕生日おめでとう！✦", color: "#dda3c8" },
+      { month: 1, day: 2, title: "今日は 音音音音 の誕生日！", message: "誕生日おめでとう！✦", color: "#dda3a3" },
+      { month: 1, day: 3, title: "今日は 夜空るな の誕生日！", message: "誕生日おめでとう！✦", color: "#a3aedd" },
+      { month: 1, day: 4, title: "今日は 白麦はに の誕生日！", message: "誕生日おめでとう！✦", color: "#ddbea3" },
+
+      /* ▼ 一輝生（月と日を実際の誕生日に書き換えてね！） ▼ */
+      { month: 11, day: 28, title: "今日は 一ノ瀬奏 の誕生日！", message: "誕生日おめでとう！✦", color: "#a3b5dd" },
+      { month: 1, day: 5, title: "今日は 星残ほま。 の誕生日！", message: "誕生日おめでとう！✦", color: "#dda3c8" },
+      { month: 11, day: 1, title: "今日は 本屋栞 の誕生日！", message: "誕生日おめでとう！✦", color: "#a3ddbc" },
+      { month: 1, day: 6, title: "今日は 羽未星まどか の誕生日！", message: "誕生日おめでとう！✦", color: "#a3aedd" },
+      { month: 1, day: 7, title: "今日は リモコン の誕生日！", message: "誕生日おめでとう！✦", color: "#b7b7b7" }
+    ];
+
+    /* 今日が記念日・誕生日に当てはまるかチェック */
+    let todayEvent = CELEBRATIONS.find(item => item.month === month && item.day === day);
+    if (TEST_BIRTHDAY_MODE && !todayEvent) {
+      todayEvent = CELEBRATIONS[0];
+    }
+
+    let mode = "none";
+    let themeColor = "#D0BCFF";
+
+    if (todayEvent) {
+      mode = "confetti";
+      themeColor = todayEvent.color;
+
+      /* ★ページを開いた瞬間に「今日は〇〇の誕生日！」カードを真ん中に出す！ */
+      const overlay = document.createElement("div");
+      overlay.className = "bday-overlay";
+      overlay.innerHTML =
+        '<div class="bday-card" style="border: 3px solid ' + themeColor + ';">' +
+          '<div style="font-size: 11px; letter-spacing: 0.22em; color: ' + themeColor + '; margin-bottom: 6px; font-weight: bold;">' +
+            '✦ SPECIAL DAY ✦' +
+          '</div>' +
+          '<div style="font-size: 28px; margin-bottom: 8px;">🎉🎂🎉</div>' +
+          '<h2 style="font-size: 19px; color: #8b8bb5; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px dashed ' + themeColor + ';">' +
+            todayEvent.title +
+          '</h2>' +
+          '<p style="font-size: 13px; color: #a1a1c8; line-height: 1.8; margin: 0 0 20px;">' +
+            todayEvent.message +
+          '</p>' +
+          '<div id="close-bday-btn" style="display: inline-block; background-color: ' + themeColor + '; color: #ffffff; font-size: 12.5px; padding: 9px 26px; border-radius: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(161, 161, 200, 0.3); user-select: none;">' +
+            '一緒にお祝いする！ ✦' +
+          '</div>' +
+        '</div>';
+
+      document.body.appendChild(overlay);
+
+      /* ボタンまたは背景をタップしたらカードを閉じてサイトを見られるようにする */
+      overlay.addEventListener("click", function(e) {
+        if (e.target === overlay || e.target.id === "close-bday-btn") {
+          overlay.remove();
+        }
+      });
+
+    } else if (month === 12 || month === 1 || month === 2) {
+      mode = "snow";
+    } else if (month === 3 || month === 4) {
+      mode = "sakura";
+    } else if (month === 7 || month === 8) {
+      mode = "summer";
+    }
+
+    if (mode === "none") return;
+
+    function spawnParticle() {
+      const el = document.createElement("span");
+      el.className = "seasonal-particle";
+
+      if (mode === "confetti") {
+        /* 誕生日・記念日：主役の担当カラーを多めに混ぜたパステル紙吹雪！ */
+        const colors = [themeColor, themeColor, "#fcaec6", "#D0BCFF", "#ffffff"];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        if (Math.random() > 0.3) {
+          el.style.width = (Math.floor(Math.random() * 6) + 7) + "px";
+          el.style.height = (Math.floor(Math.random() * 8) + 10) + "px";
+          el.style.backgroundColor = color;
+          el.style.borderRadius = "2px";
+        } else {
+          el.textContent = "×";
+          el.style.color = color;
+          el.style.fontSize = "16px";
+          el.style.fontWeight = "bold";
+        }
+      } else if (mode === "snow") {
+        const snowIcons = ["❄", "❅", "❆", "●"];
+        el.textContent = snowIcons[Math.floor(Math.random() * snowIcons.length)];
+        el.style.color = "#ffffff";
+        el.style.fontSize = (Math.floor(Math.random() * 10) + 10) + "px";
+        el.style.textShadow = "0 0 6px rgba(208, 188, 255, 0.8)";
+      } else if (mode === "sakura") {
+        el.textContent = "🌸";
+        el.style.fontSize = (Math.floor(Math.random() * 8) + 12) + "px";
+        el.style.opacity = "0.75";
+      } else if (mode === "summer") {
+        const summerIcons = ["✦", "✧", "⋆"];
+        el.textContent = summerIcons[Math.floor(Math.random() * summerIcons.length)];
+        el.style.color = "#ffffff";
+        el.style.fontSize = (Math.floor(Math.random() * 10) + 12) + "px";
+        el.style.textShadow = "0 0 8px #9ed8ff";
+      }
+
+      el.style.left = Math.random() * 100 + "vw";
+      const swayX = (Math.random() - 0.5) * 120 + "px";
+      const duration = (Math.random() * 4 + 5).toFixed(1) + "s";
+
+      el.style.setProperty("--sway-x", swayX);
+      el.style.setProperty("--fall-duration", duration);
+
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), parseFloat(duration) * 1000);
+    }
+
+    const intervalTime = (mode === "confetti") ? 200 : 650;
+    setInterval(spawnParticle, intervalTime);
+  })();
+</script>
+<!-- ▲ 自動お祝い＆季節エフェクトここまで ▲ -->
 
 <!-- 左上の「× × ×」ロゴ -->
 <div style="position: fixed; top: 20px; left: 25px; font-size: 50px; font-weight: bold; color: #D0BCFF; line-height: 1.2; z-index: 10;">
